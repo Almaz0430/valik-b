@@ -31,10 +31,158 @@ services:
       - ./pg-init:/docker-entrypoint-initdb.d
     networks:
       - backend_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: django_web
+    command: >
+      sh -c "python manage.py makemigrations &&
+             python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+      - static_volume:/app/static
+      - media_volume:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - DEBUG=True
+      - DB_HOST=postgres
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=5432
+      - REDIS_URL=redis://redis:6379/0
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+    networks:
+      - backend_net
+    restart: unless-stopped
+
+  # Telegram боты (опционально)
+  telegram_client:
+    build: .
+    container_name: telegram_client
+    command: >
+      sh -c "python -c \"
+      import os;
+      os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'zipzag_back.settings');
+      import django;
+      django.setup();
+      from telegram_bot.bots.client_bot import client_bot_instance;
+      client_bot_instance.run()
+      \""
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - DEBUG=True
+      - DB_HOST=postgres
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=5432
+      - REDIS_URL=redis://redis:6379/0
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - TELEGRAM_CLIENT_BOT_TOKEN=${TELEGRAM_CLIENT_BOT_TOKEN}
+    networks:
+      - backend_net
+    profiles:
+      - telegram
+
+  telegram_manager:
+    build: .
+    container_name: telegram_manager
+    command: >
+      sh -c "python -c \"
+      import os;
+      os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'zipzag_back.settings');
+      import django;
+      django.setup();
+      from telegram_bot.bots.manager_bot import manager_bot_instance;
+      manager_bot_instance.run()
+      \""
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - DEBUG=True
+      - DB_HOST=postgres
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=5432
+      - REDIS_URL=redis://redis:6379/0
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - TELEGRAM_MANAGER_BOT_TOKEN=${TELEGRAM_MANAGER_BOT_TOKEN}
+    networks:
+      - backend_net
+    profiles:
+      - telegram
+
+  telegram_supplier:
+    build: .
+    container_name: telegram_supplier
+    command: >
+      sh -c "python -c \"
+      import os;
+      os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'zipzag_back.settings');
+      import django;
+      django.setup();
+      from telegram_bot.bots.supplier_bot import supplier_bot_instance;
+      supplier_bot_instance.run()
+      \""
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - DEBUG=True
+      - DB_HOST=postgres
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PORT=5432
+      - REDIS_URL=redis://redis:6379/0
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - TELEGRAM_SUPPLIER_BOT_TOKEN=${TELEGRAM_SUPPLIER_BOT_TOKEN}
+    networks:
+      - backend_net
+    profiles:
+      - telegram
 
 volumes:
   esdata:
   pgdata:
+  static_volume:
+  media_volume:
 
 networks:
   backend_net:

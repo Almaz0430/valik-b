@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Счёт на оплату</title>
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 13px;
+            color: #000;
+            line-height: 1.4;
+            margin: 40px;
+        }
+        h1, h2, h3 { margin: 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #000; padding: 5px; text-align: left; }
+        .right { text-align: right; }
+        .center { text-align: center; }
+        .signature { margin-top: 60px; }
+    </style>
+</head>
+<body>
+    <h2 class="center">Счёт на оплату № {{ invoice.id }} от {{ invoice.created_at|date:"d.m.Y" }}</h2>
+    <p><strong>Договор:</strong> Без номера от {{ invoice.created_at|date:"d.m.Y" }}</p>
+    <p><strong>Период:</strong> с {{ invoice.period_start|date:"d.m.Y" }} по {{ invoice.period_end|date:"d.m.Y" }}</p>
+
+    <p><strong>Поставщик:</strong><br>
+        ТОО «ZipZag»<br>
+        БИН: 220340026910<br>
+        Банк: АО «Банк ЦентрКредит»<br>
+        ИИК: KZ308562203142129073<br>
+        БИК: KCJBKZKX<br>
+        Адрес: Республика Казахстан, г. Алматы, ул. Достык 117
+    </p>
+
+    <p><strong>Покупатель:</strong><br>
+        {{ vendor.name }}<br>
+        БИН: {{ vendor.bin }}<br>
+        Банк: {{ vendor.bank }}<br>
+        ИИК: {{ vendor.iik }}<br>
+        Адрес: {{ vendor.address }}
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Наименование</th>
+                <th>Кол-во</th>
+                <th>Ед.</th>
+                <th>Цена</th>
+                <th>Сумма</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td>Комиссия за услуги платформы за период {{ invoice.period_start|date:"d.m.Y" }} – {{ invoice.period_end|date:"d.m.Y" }}</td>
+                <td>1</td>
+                <td>усл.</td>
+                <td>{{ invoice.total_amount_commission|floatformat:2 }}</td>
+                <td>{{ invoice.total_amount_commission|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td colspan="5" class="right"><strong>Итого:</strong></td>
+                <td><strong>{{ invoice.total_amount_commission|floatformat:2 }} ₸</strong></td>
+            </tr>
+            <tr>
+                <td colspan="5" class="right">Без НДС</td>
+                <td>0 ₸</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p><strong>Всего наименований:</strong> 1 на сумму {{ invoice.total_amount_commission|floatformat:2 }} ₸</p>
+    <p><strong>Всего к оплате:</strong> {{ invoice.total_amount_commission|floatformat:2 }} ₸</p>
+
+    <p><strong>Прописью:</strong> {{ invoice.total_amount_commission|floatformat:2 }} тенге 00 тиын</p>
+
+    <div class="signature">
+        <p>/Руководитель/ _________________________</p>
+        <p><small>Внимание! Оплата данного счёта означает согласие с условиями оказания услуг.</small></p>
+        <p><small>Оплата производится на расчётный счёт поставщика. При необходимости предоставьте доверенность.</small></p>
+    </div>
+</body>
+</html>
