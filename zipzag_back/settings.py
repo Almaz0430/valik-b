@@ -301,6 +301,7 @@ DEFAULT_FROM_EMAIL = 'noreply@imai.run'
 
 
 AUTHENTICATION_BACKENDS = [
+    'rest_framework_simplejwt.authentication.JWTAuthentication',
     'buyer.backends.BuyerBackend',
     'vendor.backends.VendorBackend',
     'vendor_employee.backends.EmployeeBackend',

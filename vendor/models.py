@@ -37,10 +37,13 @@ class Vendor(AbstractBaseUser, PermissionsMixin):
     iin = EncryptedCharField(max_length=12, blank=True)
     name = EncryptedCharField(max_length=255, blank=True)
     phone_regex = RegexValidator(
-        regex=r'^7\d{10}$',
-        message="Номер телефона должен быть в формате: '7XXXXXXXXXX' (11 цифр)."
+        # regex=r'^7\d{10}$',
+        # message="Номер телефона должен быть в формате: '7XXXXXXXXXX' (11 цифр)."
+        regex=r'^\d{10,15}$',
+        message="Номер телефона должен содержать от 10 до 15 цифр."
     )
-    phone = EncryptedCharField(validators=[phone_regex], max_length=11, blank=True)
+    # phone = EncryptedCharField(validators=[phone_regex], max_length=11, blank=True)
+    phone = EncryptedCharField(validators=[phone_regex], max_length=15, blank=True)
     discount_percent = models.PositiveIntegerField(null=True, blank=True)  # Новое поле
     logo = models.ImageField(upload_to='vendor_logos/', blank=True, null=True)
 
@@ -50,6 +53,9 @@ class Vendor(AbstractBaseUser, PermissionsMixin):
     address = EncryptedCharField(max_length=255, blank=True, null=True)
 
     minimum_order_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    
+    ###
+    telegram_id = models.CharField(max_length=50, blank=True, null=True, help_text='Идентификатор Telegram пользователя')
 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

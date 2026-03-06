@@ -19,20 +19,21 @@ class BuyerRegistrationSerializer(serializers.ModelSerializer):
         fields = ['phone', 'password', 'name']
 
     def validate_phone(self, phone):
-        response = requests.get(
-            WAHA_CHECK_URL,
-            params={"phone": phone, "session": WAHA_SESSION},
-            timeout=5
-        )
+        # TODO: Включить проверку WhatsApp при релизе
+        # response = requests.get(
+        #     WAHA_CHECK_URL,
+        #     params={"phone": phone, "session": WAHA_SESSION},
+        #     timeout=5
+        # )
 
-        if response.status_code != 200:
-            raise ValidationError("Ошибка при проверке номера через WhatsApp")
+        # if response.status_code != 200:
+        #     raise ValidationError("Ошибка при проверке номера через WhatsApp")
 
-        data = response.json()
-        if not data.get("numberExists"):
-            raise ValidationError("Введите номер телефона, зарегистрированный в WhatsApp")
+        # data = response.json()
+        # if not data.get("numberExists"):
+        #     raise ValidationError("Введите номер телефона, зарегистрированный в WhatsApp")
 
-        self.chat_id = data.get("chatId")  # Пример: 77052285868@c.us
+        # self.chat_id = data.get("chatId")  # Пример: 77052285868@c.us
         return phone
 
     def create(self, validated_data):

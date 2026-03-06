@@ -52,23 +52,4 @@ class TelegramAuthState(models.Model):
         verbose_name = 'Состояние авторизации'
         verbose_name_plural = 'Состояния авторизации'
 
-# Расширяем существующие модели для поддержки telegram_id
-# Для Buyer модели
-try:
-    from django.db import connection
-    if connection.introspection.table_names():
-        Buyer.add_to_class('telegram_id', models.CharField(max_length=50, null=True, blank=True))
-except:
-    pass
-
-# Для Vendor модели  
-try:
-    Vendor.add_to_class('telegram_id', models.CharField(max_length=50, null=True, blank=True))
-except:
-    pass
-
-# Для User модели (менеджеры)
-try:
-    User.add_to_class('telegram_id', models.CharField(max_length=50, null=True, blank=True))
-except:
-    pass
+# Поля telegram_id добавлены напрямую в модели Buyer, Vendor и User
